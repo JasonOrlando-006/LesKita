@@ -1,9 +1,28 @@
 import { router } from 'expo-router';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { GoogleIcon } from '../components/googleIcon';
 import { Message, Msg } from '../components/message';
 import { PasswordInput } from '../components/passwordInput';
+import { auth } from '../lib/firebase'; // auth Firebase yang sudah ada persistence-nya
+
+const authErrorMessage = (code: string) => {
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Incorrect email or password.';
+    case 'auth/invalid-email':
+      return 'Invalid email format.';
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Please try again later.';
+    case 'auth/network-request-failed':
+      return 'Network error. Please check your connection.';
+    default:
+      return 'Login failed. Please try again.';
+  }
+};
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
@@ -11,12 +30,14 @@ export default function LoginScreen() {
   const [msg, setMsg] = useState<Msg>(null);
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = () => {
-    if (email.trim() === '' || password === '') {
+  const handleLogin = async () => {
+    const mail = email.trim();
+
+    if (mail === '' || password === '') {
       setMsg({ text: 'Email and password are required.', ok: false });
       return;
     }
-    if (!email.includes('@')) {
+    if (!mail.includes('@')) {
       setMsg({ text: 'Invalid email format.', ok: false });
       return;
     }
@@ -27,10 +48,14 @@ export default function LoginScreen() {
 
     setLoading(true);
     setMsg(null);
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      await signInWithEmailAndPassword(auth, mail, password);
       router.replace('/home');
-    }, 400);
+    } catch (e: any) {
+      setMsg({ text: authErrorMessage(e.code), ok: false });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleGoogleLogin = () => {

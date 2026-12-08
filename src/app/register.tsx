@@ -1,9 +1,28 @@
 import { router } from 'expo-router';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { GoogleIcon } from '../components/googleIcon';
 import { Message, Msg } from '../components/message';
 import { PasswordInput } from '../components/passwordInput';
+import { auth, db } from '../lib/firebase';
+
+
+const authErrorMessage = (code: string) => {
+  switch (code) {
+    case 'auth/email-already-in-use':
+      return 'Email is already registered.';
+    case 'auth/weak-password':
+      return 'Password must be 6-12 characters.';
+    case 'auth/invalid-email':
+      return 'Invalid email format.';
+    case 'auth/network-request-failed':
+      return 'Network error. Please check your connection.';
+    default:
+      return 'Registration failed. Please try again.';
+  }
+};
 
 export default function RegisterScreen() {
   const [name, setName] = useState('');
@@ -13,7 +32,7 @@ export default function RegisterScreen() {
   const [msg, setMsg] = useState<Msg>(null);
   const [loading, setLoading] = useState(false);
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     const fullName = name.trim();
     const mail = email.trim();
 
@@ -36,11 +55,21 @@ export default function RegisterScreen() {
 
     setLoading(true);
     setMsg(null);
-    setTimeout(() => {
-      setLoading(false);
+    try{
+      const cred = await createUserWithEmailAndPassword(auth, mail, password);
+      await updateProfile(cred.user, { displayName: fullName });
+      await setDoc(doc(db, 'users', cred.user.uid), {
+        name: fullName,
+        email: mail,
+        createdAt: serverTimestamp(),
+      });
       router.replace('/');
-    }, 400);
-  };
+    } catch (e: any) {
+      setMsg({ text: authErrorMessage(e.code), ok: false });
+    } finally{
+      setLoading(false);
+    }
+  }
 
   const handleGoogleRegister = () => {
     setLoading(true);
