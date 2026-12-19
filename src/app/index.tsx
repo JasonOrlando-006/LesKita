@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { GoogleIcon } from '../components/googleIcon';
 import { Message, Msg } from '../components/message';
 import { PasswordInput } from '../components/passwordInput';
-import { auth } from '../lib/firebase'; // auth Firebase yang sudah ada persistence-nya
+import { auth } from '../lib/firebase';
 
 const authErrorMessage = (code: string) => {
   switch (code) {
@@ -29,6 +29,18 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [msg, setMsg] = useState<Msg>(null);
   const [loading, setLoading] = useState(false);
+  const [checking, setChecking] = useState(true);
+
+  useEffect(() =>{
+    // Firebase membaca token yang tersimpan, lalu memanggil fungsi ini sekali
+    auth.authStateReady().then(() => {
+        if (auth.currentUser) {
+          router.replace('/home');
+        } else {
+          setChecking(false);
+        }
+      });
+    }, []);
 
   const handleLogin = async () => {
     const mail = email.trim();
@@ -66,6 +78,8 @@ export default function LoginScreen() {
     }, 400);
   };
 
+  if (checking) return null;
+  
   return (
     <View style={s.screen}>
       <ScrollView contentContainerStyle={s.scroll}>

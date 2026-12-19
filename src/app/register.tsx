@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { createUserWithEmailAndPassword, signOut, updateProfile } from 'firebase/auth';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
@@ -63,6 +63,7 @@ export default function RegisterScreen() {
         email: mail,
         createdAt: serverTimestamp(),
       });
+      await signOut(auth);
       router.replace('/');
     } catch (e: any) {
       setMsg({ text: authErrorMessage(e.code), ok: false });
