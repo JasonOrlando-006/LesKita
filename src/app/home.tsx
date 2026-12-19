@@ -26,6 +26,7 @@ import {
 import { StickyHeader } from '../components/stickyHeader'; //agar header tetap di atas saat scroll dan tidak tertimpa status bar
 import { NEARBY_BIMBEL, RECOMMENDED_BIMBEL, formatRupiah } from '../data/bimbelDetail';
 import { DEFAULT_LOCATION, LOCATIONS, Location } from '../data/locations';
+import { auth } from '../lib/firebase';
 
 const CATEGORIES = [
   { id: 'sd', label: 'SD', Icon: GraduationCapIcon },
@@ -39,6 +40,8 @@ export default function HomeScreen() {
   const [location, setLocation] = useState<Location>(DEFAULT_LOCATION);
   const [pickerOpen, setPickerOpen] = useState(false);
   const openDetail = (id: string) => router.push({ pathname: '/bimbel/[id]', params: { id } });
+  const user = auth.currentUser;
+  const name = user?.displayName || user?.email?.split('@')[0] || 'Pengguna';
   return (
     <View style={s.screen}>
       {/* HEADER */}
@@ -73,9 +76,9 @@ export default function HomeScreen() {
         {/* Greeting */}
         <View style={s.greetingRow}>
           <View style={{ flex: 1 }}>
-            <Text style={s.greetingSmall}>Selamat sore, Bunda</Text>
-            <Text style={s.greetingTitle}>Halo, Bu Sarah!</Text>
-            <Text style={s.greetingSub}>Temukan les terbaik & ramah kantong untuk si kecil</Text>
+            <Text style={s.greetingSmall}>Selamat sore!</Text>
+            <Text style={s.greetingTitle}>Halo, {name}</Text>
+            <Text style={s.greetingSub}>Temukan les terbaik & ramah kantong untuk si Kecil</Text>
           </View>
           <View style={s.avatarLargeWrap}>
             <View style={s.avatarLarge}>

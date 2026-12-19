@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { signOut } from 'firebase/auth';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   BellIcon,
@@ -21,6 +22,7 @@ import {
   VerifiedIcon,
 } from '../components/iconComp';
 import { StickyHeader } from '../components/stickyHeader';
+import { auth } from '../lib/firebase';
 
 const STATS = [
   { label: 'Anak Terdaftar', value: '2' },
@@ -76,6 +78,14 @@ const SETTINGS_MENU = [
 ];
 
 export default function ProfileScreen() {
+  const user = auth.currentUser;
+  const displayName = user?.displayName || user?.email?.split('@')[0] || 'Pengguna';
+  const handleMenuPress = async (id: string) => {
+    if (id === 'logout') {
+      await signOut(auth);
+      router.replace('/');
+    }
+   };
   return (
     <View style={s.screen}>
       {/* HEADER */}
@@ -110,13 +120,13 @@ export default function ProfileScreen() {
               </View>
             </View>
             <View style={{ marginLeft: 14, flex: 1 }}>
-              <Text style={s.profileName}>Ibu Sarah Amelia</Text>
+              <Text style={s.profileName}>{displayName}</Text>
               <View style={s.roleBadge}>
                 <Text style={s.roleBadgeText}>Orang Tua Murid</Text>
               </View>
               <View style={s.locationRow}>
                 <PinIcon size={13} />
-                <Text style={s.locationText}>Rungkut, Surabaya</Text>
+                <Text style={s.locationText}>Tembalang, Semarang</Text>
               </View>
             </View>
           </View>
@@ -206,8 +216,8 @@ export default function ProfileScreen() {
             <TouchableOpacity
               key={item.id}
               style={[s.menuRow, i < SETTINGS_MENU.length - 1 && s.menuRowDivider]}
-              onPress={item.id === 'logout' ? () => router.replace('/') : undefined}
-            >
+              onPress={() => handleMenuPress(item.id)}
+>
               <View style={[s.menuIcon, item.danger && s.menuIconDanger]}>
                 <item.Icon size={18} />
               </View>
